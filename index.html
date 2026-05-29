@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 1000 Cold Email Challenge</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Walter+Turncoat&family=Inter:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1e7a4a;
+  --green-light:#d4f0e0;
+  --green-mid:#3ab56e;
+  --green-dark:#0f4028;
+  --pink:#e8417a;
+  --pink-light:#fce4ed;
+  --pink-mid:#f07aaa;
+  --yellow:#f0ee57;
+  --black:#111;
+  --white:#fff;
+}
+body{font-family:'Walter Turncoat',cursive;background:var(--green-light);min-height:100vh;color:var(--black)}
+/* ---- LOGIN SCREEN ---- */
+#loginScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#d4f0e0 0%,#fce4ed 100%)}
+.login-card{background:var(--white);border-radius:24px;padding:36px 32px;width:100%;max-width:400px;border:2px solid var(--green-light);box-shadow:0 8px 0 #b8e8cc}
+.login-logo{font-size:28px;color:var(--green);margin-bottom:4px}
+.login-sub{font-family:'Inter',sans-serif;font-size:12px;color:#888;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px}
+.login-card label{font-family:'Inter',sans-serif;font-size:12px;color:#555;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;margin-top:16px}
+.login-card input{width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.login-card input:focus{border-color:var(--green)}
+.btn-login{width:100%;margin-top:20px;background:var(--green);color:var(--white);border:none;border-radius:99px;padding:14px;font-family:'Walter Turncoat',cursive;font-size:18px;cursor:pointer;box-shadow:0 4px 0 var(--green-dark);transition:transform .1s,box-shadow .1s}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--green-dark)}
+.btn-login:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-dark)}
+.btn-skip-login{width:100%;margin-top:12px;background:transparent;color:#999;border:1.5px dashed #ccc;border-radius:99px;padding:12px;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer;transition:border-color .2s,color .2s}
+.btn-skip-login:hover{border-color:var(--pink);color:var(--pink)}
+.skip-warning{font-family:'Inter',sans-serif;font-size:11px;color:#e8417a;text-align:center;margin-top:10px;opacity:0;transition:opacity .3s;min-height:16px}
+.login-err{font-family:'Inter',sans-serif;font-size:12px;color:var(--pink);margin-top:8px;min-height:16px;text-align:center}
+.login-toggle{font-family:'Inter',sans-serif;font-size:12px;color:var(--green);text-align:center;margin-top:16px;cursor:pointer;text-decoration:underline}
+
+/* ---- MAIN APP ---- */
+#app{display:none;flex-direction:column;min-height:100vh}
+.header{background:var(--green-dark);color:var(--yellow);text-align:center;padding:16px 20px 12px;position:relative}
+.header h1{font-size:24px;font-weight:400;line-height:1.1}
+.header-user{font-family:'Inter',sans-serif;font-size:11px;color:rgba(240,238,87,.5);margin-top:3px}
+.logout-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:'Inter',sans-serif;font-size:11px;color:rgba(240,238,87,.5);background:none;border:1px solid rgba(240,238,87,.2);border-radius:99px;padding:4px 10px;cursor:pointer}
+.logout-btn:hover{color:var(--yellow);border-color:var(--yellow)}
+
+/* ---- NAV TABS ---- */
+.tab-nav{display:flex;background:var(--green-dark);padding:0 16px 12px;gap:8px;justify-content:center}
+.tab-btn{flex:1;max-width:160px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.15);border-radius:99px;padding:9px 8px;font-family:'Walter Turncoat',cursive;font-size:14px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .2s;text-align:center}
+.tab-btn.active{background:var(--pink);border-color:var(--pink);color:var(--white)}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,.18);color:var(--white)}
+
+/* ---- PANELS ---- */
+.panel{display:none;padding:20px 16px 32px;max-width:860px;margin:0 auto;width:100%}
+.panel.active{display:block}
+.section-label{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--green-dark);opacity:.5;margin-bottom:10px}
+
+/* ---- COUNTER ---- */
+.counter-wrap{background:var(--green-dark);border-radius:20px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.counter-label{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--yellow);opacity:.55}
+.counter-display{display:flex;gap:5px;align-items:center}
+.digit-box{background:#1a3d28;border:1.5px solid #2a5a3a;border-radius:8px;width:54px;height:72px;display:flex;align-items:center;justify-content:center;font-size:50px;color:var(--yellow);position:relative;overflow:hidden}
+.digit-box::after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(240,238,87,.1)}
+.counter-goal{font-family:'Inter',sans-serif;font-size:12px;color:#7bbf9a;letter-spacing:1px}
+.counter-goal span{color:var(--yellow);font-weight:600}
+.progress-bar-wrap{width:100%;max-width:300px;height:6px;background:#1a3d28;border-radius:99px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-mid),var(--yellow));border-radius:99px;transition:width .4s ease}
+.send-btn{background:var(--pink);color:var(--white);border:none;border-radius:99px;padding:14px 40px;font-family:'Walter Turncoat',cursive;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #a02050;transition:transform .1s,box-shadow .1s;margin-top:4px}
+.send-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #a02050}
+.send-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a02050}
+.sent-flash{font-size:12px;color:var(--yellow);font-family:'Inter',sans-serif;opacity:0;transition:opacity .3s;min-height:16px}
+
+/* ---- CARDS ---- */
+.card-stack{position:relative;height:300px;margin-bottom:12px}
+.challenge-card{position:absolute;inset:0;border-radius:20px;padding:26px 24px 20px;display:flex;flex-direction:column;gap:8px}
+.card-back-2{background:#c8c540;transform:rotate(4deg) translateY(6px);z-index:1}
+.card-back-1{background:#e0dc4a;transform:rotate(-3deg) translateY(4px);z-index:2}
+.card-front{z-index:3}
+.card-category{font-size:10px;letter-spacing:3px;text-transform:uppercase;font-family:'Inter',sans-serif;opacity:.55}
+.card-number{font-size:10px;font-family:'Inter',sans-serif;opacity:.3;position:absolute;top:18px;right:22px}
+.card-title{font-size:21px;line-height:1.25;flex:1}
+.card-desc{font-size:12px;font-family:'Inter',sans-serif;opacity:.62;line-height:1.5}
+.card-actions{display:flex;gap:8px;margin-top:4px}
+.btn-do{flex:1;background:var(--green-dark);color:var(--yellow);border:none;border-radius:99px;padding:12px;font-family:'Walter Turncoat',cursive;font-size:15px;cursor:pointer;transition:opacity .15s}
+.btn-do:hover{opacity:.85}
+.btn-skip{flex:1;background:transparent;color:var(--black);border:2px solid rgba(0,0,0,.2);border-radius:99px;padding:12px;font-family:'Walter Turncoat',cursive;font-size:15px;cursor:pointer}
+.btn-skip:hover{border-color:rgba(0,0,0,.5)}
+.deck-remaining{text-align:center;font-family:'Inter',sans-serif;font-size:11px;color:var(--green-dark);opacity:.4;letter-spacing:1px}
+
+/* card color themes */
+.theme-0{background:#e8417a;color:#fff}
+.theme-1{background:#1e7a4a;color:#fff}
+.theme-2{background:#f472b6;color:#fff}
+.theme-3{background:#3ab56e;color:#fff}
+.theme-4{background:#c0185a;color:#fff}
+.theme-5{background:#0f4028;color:#f0ee57}
+.theme-6{background:#f0ee57;color:#1a1a1a}
+.theme-7{background:#f5a7c5;color:#4a0020}
+.theme-8{background:#d4f0e0;color:#0f4028}
+.theme-9{background:#fce4ed;color:#7a1a3a}
+
+/* ---- ACHIEVEMENTS ---- */
+.achievements-wrap{background:var(--white);border-radius:20px;padding:24px;border:2px solid var(--green-light)}
+.achievements-title{font-size:18px;margin-bottom:16px;color:var(--green-dark)}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.badge{border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;border:1.5px solid transparent;transition:transform .2s}
+.badge.earned:hover{transform:scale(1.06)}
+.badge.locked{opacity:.2;filter:grayscale(1)}
+.badge-icon{font-size:28px;line-height:1}
+.badge-name{font-size:11px;line-height:1.2}
+.badge-desc{font-size:9px;font-family:'Inter',sans-serif;opacity:.6}
+.badge-pink{background:#fce4ed;border-color:#f5a7c5;color:#7a1a3a}
+.badge-green{background:#d4f0e0;border-color:#3ab56e;color:#0f4028}
+.badge-blue{background:#ddeeff;border-color:#88aaee;color:#1a2d6a}
+.badge-orange{background:#ffeedd;border-color:#ffaa55;color:#6a2a00}
+.badge-purple{background:#ede0ff;border-color:#bb88ee;color:#3a1a6a}
+.badge-teal{background:#ddf4f0;border-color:#66ccbb;color:#1a4a44}
+.badge-yellow{background:#fffacc;border-color:#ddcc00;color:#4a3a00}
+.badge-red{background:#fde8e8;border-color:#f08080;color:#6a1a1a}
+
+/* ---- FOOTER ---- */
+.footer{margin-top:auto;background:var(--green-dark);color:rgba(255,255,255,.6);text-align:center;padding:16px 20px;font-family:'Inter',sans-serif;font-size:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.footer a{color:var(--pink-mid);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:5px}
+.footer a:hover{color:var(--pink)}
+.insta-icon{width:16px;height:16px;display:inline-block;vertical-align:middle}
+
+/* ---- ANIMATIONS ---- */
+@keyframes flipIn{0%{transform:rotateY(90deg) scale(.9);opacity:0}100%{transform:rotateY(0) scale(1);opacity:1}}
+.card-front.animating{animation:flipIn .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes badgePop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.badge.popping{animation:badgePop .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes tickUp{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+.digit-tick{animation:tickUp .15s ease}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">The 1000 Cold Email Challenge</div>
+    <div class="login-sub">no filter. just results.</div>
+    <div id="loginForm">
+      <div id="loginToggleLabel" style="font-family:'Inter',sans-serif;font-size:13px;color:#555;margin-bottom:16px">Sign in to save your progress across devices.</div>
+      <label>Username</label>
+      <input type="text" id="usernameInput" placeholder="yourname" autocomplete="username">
+      <label>Password</label>
+      <input type="password" id="passwordInput" placeholder="••••••••" autocomplete="current-password">
+      <div class="login-err" id="loginErr"></div>
+      <button class="btn-login" onclick="handleLogin()" id="loginBtn">Sign in / Create Account →</button>
+      <div class="login-toggle" onclick="toggleMode()" id="loginToggleLink">New here? Your account is created automatically on first sign in.</div>
+    </div>
+    <button class="btn-skip-login" onclick="showSkipWarning()">Skip — play without saving</button>
+    <div class="skip-warning" id="skipWarning">⚠️ Progress won't be saved if you close the tab.</div>
+    <button class="btn-skip-login" id="confirmSkip" style="display:none;border-color:#e8417a;color:#e8417a" onclick="enterAsGuest()">Got it, play anyway →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="header">
+    <h1>The 1000 Cold Email Challenge</h1>
+    <div class="header-user" id="headerUser"></div>
+    <button class="logout-btn" onclick="logout()">log out</button>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('ticker',this)">✉ Ticker</button>
+    <button class="tab-btn" onclick="switchTab('deck',this)">🃏 Challenges</button>
+    <button class="tab-btn" onclick="switchTab('badges',this)">🏆 Badges</button>
+  </div>
+
+  <!-- TICKER TAB -->
+  <div class="panel active" id="panel-ticker">
+    <div class="section-label" style="margin-top:4px">Cold messages sent</div>
+    <div class="counter-wrap">
+      <div class="counter-label">Your Cold Message Count</div>
+      <div class="counter-display" id="counterDisplay"></div>
+      <div class="counter-goal">Goal: <span>1000</span> cold messages</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0.1%"></div></div>
+      <button class="send-btn" onclick="incrementCounter()">+ I Sent One ✉</button>
+      <div class="sent-flash" id="sentFlash"></div>
+    </div>
+  </div>
+
+  <!-- DECK TAB -->
+  <div class="panel" id="panel-deck">
+    <div class="section-label" style="margin-top:4px">Shuffle & challenge yourself</div>
+    <div class="card-stack">
+      <div class="challenge-card card-back-2" id="cardBack2"></div>
+      <div class="challenge-card card-back-1" id="cardBack1"></div>
+      <div class="challenge-card card-front theme-0" id="cardFront">
+        <span class="card-number" id="cardNum"></span>
+        <div class="card-category" id="cardCat"></div>
+        <div class="card-title" id="cardTitle"></div>
+        <div class="card-desc" id="cardDesc"></div>
+        <div class="card-actions">
+          <button class="btn-do" onclick="openNotes()">Let's do it →</button>
+          <button class="btn-skip" onclick="skipChallenge()">skip for now</button>
+        </div>
+      </div>
+    </div>
+    <div class="deck-remaining" id="deckRemaining"></div>
+
+    <!-- CHALLENGE NOTES -->
+    <div id="notesPanel" style="display:none;background:var(--white);border-radius:20px;padding:24px;border:2px solid var(--pink-light);margin-top:4px">
+      <div style="font-family:'Inter',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--pink);opacity:.7;margin-bottom:6px">Challenge Notes</div>
+      <div style="font-size:18px;color:var(--green-dark);margin-bottom:16px">Brainstorm and get going</div>
+      <textarea id="challengeNotes" placeholder="Jot down your plan, ideas, contacts... anything that gets you moving." style="width:100%;min-height:120px;border:1.5px solid #e8d0da;border-radius:12px;padding:14px;font-family:'Inter',sans-serif;font-size:13px;color:#222;resize:vertical;outline:none;line-height:1.6;background:#fffafc"></textarea>
+      <button onclick="doChallenge()" style="margin-top:14px;width:100%;background:var(--pink);color:var(--white);border:none;border-radius:99px;padding:13px;font-family:'Walter Turncoat',cursive;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #a02050;transition:transform .1s,box-shadow .1s" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 0 #a02050'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 0 #a02050'" onmousedown="this.style.transform='translateY(2px)';this.style.boxShadow='0 2px 0 #a02050'" onmouseup="this.style.transform='';this.style.boxShadow='0 4px 0 #a02050'">Done ✓</button>
+    </div>
+  </div>
+
+  <!-- BADGES TAB -->
+  <div class="panel" id="panel-badges">
+    <div class="section-label" style="margin-top:4px">Hall of achievements</div>
+    <div class="achievements-wrap">
+      <div class="achievements-title">Your Badge Wall</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Want tips & tricks?</span>
+    <a href="https://instagram.com/allaboutdrishh" target="_blank">
+      <svg class="insta-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="20" height="20" rx="6" stroke="#f07aaa" stroke-width="2"/>
+        <circle cx="12" cy="12" r="4" stroke="#f07aaa" stroke-width="2"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="#f07aaa"/>
+      </svg>
+      @allaboutdrishh
+    </a>
+  </div>
+</div>
+
+<script>
+const challenges = [
+  {cat:"Network",title:"Build Your Dream Company List",desc:"List 20 companies you admire. Divide: Dream, Realistic, Experimental. Find 3–5 people per company on LinkedIn.",color:0},
+  {cat:"Strategy",title:"Help Someone Sell Better",desc:"Find 3 people selling something in your network. Analyze their positioning and give 3 free ideas to improve their sales.",color:1},
+  {cat:"Personal Brand",title:"Build a One-Page Website Resume",desc:"Use Claude + Framer/Carrd. Include: intro, projects, testimonials, one crazy idea section, and proof-of-work.",color:2},
+  {cat:"Self-Audit",title:"Map Your Skills to the Market",desc:"List every skill you have. Rate each 1–5 on skill level, enjoyment and market demand. Circle your top 3 combos.",color:3},
+  {cat:"Outreach",title:"Pitch 10 Brands Directly",desc:"Find 10 brands where your skill fits naturally. Study the founder, spot one weak area, pitch one actionable fix.",color:4},
+  {cat:"Global",title:"International Freelance Outreach",desc:"Find 15 foreign startups (Europe, UK, Singapore, Dubai). Pitch them for freelance work with clear outcomes.",color:5},
+  {cat:"LinkedIn",title:"LinkedIn Presence Sprint",desc:"Update headline, banner, featured section, about and bullets. Remove all generic buzzwords. Do it right now.",color:6},
+  {cat:"Personal Brand",title:"Brand Identity System",desc:"Pick 4 colours, 2 fonts, 3 content pillars, 5 adjectives for your vibe. Build matching Canva templates.",color:7},
+  {cat:"Social Proof",title:"Collect 5 Recommendations",desc:"Ask 2 managers, 2 coworkers, 1 client. Make it easy — send them bullet points they can paste into LinkedIn.",color:8},
+  {cat:"Content",title:"Proof-of-Work Content Challenge",desc:"Make 5 public pieces showing your thinking: a growth teardown, marketing analysis, or founder observation thread.",color:9},
+  {cat:"Systems",title:"Build a People Database",desc:"Create a Notion/Airtable tracking founders, recruiters, and operators. Include: where found, interests, follow-up dates.",color:0},
+  {cat:"Follow-Up",title:"The 30 Follow-Ups Challenge",desc:"Follow up with old recruiters, ignored emails, old contacts. Write fresh follow-ups — not 'just checking in.'",color:1},
+  {cat:"Portfolio",title:"Create 3 Micro Case Studies",desc:"One project done well, one problem solved, one measurable result. Structure: problem → process → execution → outcome.",color:2},
+  {cat:"Research",title:"Founder Observation Challenge",desc:"Study 10 founders online. How do they write, hire, sell, network? Write one insight + one thing you can apply.",color:3},
+  {cat:"Monetize",title:"Can I Sell This? (48hrs)",desc:"Create one tiny sellable thing in 48 hours: a Notion template, content calendar, or mini workshop. Sell it publicly.",color:4},
+  {cat:"Visibility",title:"Build a Public Opportunity Funnel",desc:"Set up a portfolio link, Calendly, and inquiry form. Add your CTA everywhere: LinkedIn, Instagram, website.",color:5},
+  {cat:"Intel",title:"5 Informational Interviews",desc:"Reach out to professionals you admire. Ask what skills matter most and how hiring really works. Post your learnings.",color:6},
+  {cat:"Story",title:"Write Your Personal Narrative",desc:"Write your story, strengths, unusual experiences, and vision. Create a short, LinkedIn, interview, and website version.",color:7},
+  {cat:"Thinking",title:"The 'Things I Notice' Habit",desc:"For 7 days, write 3 daily observations about brands, consumer behaviour, or internet culture. Turn the best into posts.",color:8},
+  {cat:"Data",title:"The 100 Outreach Experiment",desc:"Over 30 days: 40 cold DMs, 30 connection requests, 20 emails, 10 warm follow-ups. Track and analyze everything.",color:9},
+];
+
+const badges = [
+  {id:"first_shot",icon:"✉️",name:"First Shot",desc:"Sent 1st cold message",color:"badge-pink",trigger:"counter",val:1},
+  {id:"ten_deep",icon:"🔥",name:"Ten Deep",desc:"10 messages fired off",color:"badge-orange",trigger:"counter",val:10},
+  {id:"fifty_club",icon:"⚡",name:"Fifty Club",desc:"50 messages, no fear",color:"badge-green",trigger:"counter",val:50},
+  {id:"century",icon:"💯",name:"The Century",desc:"100 messages. Legend.",color:"badge-teal",trigger:"counter",val:100},
+  {id:"halfway",icon:"🧗",name:"Halfway There",desc:"500. Half the mountain.",color:"badge-purple",trigger:"counter",val:500},
+  {id:"legend",icon:"🏆",name:"Cold Email Legend",desc:"1000 messages. You did it.",color:"badge-yellow",trigger:"counter",val:1000},
+  {id:"first_challenge",icon:"🎯",name:"Card Shark",desc:"Completed first challenge",color:"badge-blue",trigger:"challenges",val:1},
+  {id:"five_challenges",icon:"🃏",name:"Deck Destroyer",desc:"5 challenges crushed",color:"badge-pink",trigger:"challenges",val:5},
+  {id:"all_challenges",icon:"👑",name:"The Full Deck",desc:"All 20 challenges done",color:"badge-red",trigger:"challenges",val:20},
+  {id:"skipper",icon:"🌊",name:"Strategic Skipper",desc:"Skipped 3 cards (clever)",color:"badge-teal",trigger:"skips",val:3},
+];
+
+let currentUser = null;
+let isGuest = false;
+let state = {counter:0,challengesDone:0,skips:0,earned:[],remaining:[...Array(challenges.length).keys()],skipped:[]};
+
+function stateKey(u){return 'challenge_state_'+u}
+
+function loadState(){
+  if(isGuest) return;
+  try{const s=localStorage.getItem(stateKey(currentUser));if(s)state={...state,...JSON.parse(s)};}catch(e){}
+}
+
+function saveState(){
+  if(isGuest) return;
+  try{localStorage.setItem(stateKey(currentUser),JSON.stringify(state));}catch(e){}
+}
+
+function getUsers(){try{return JSON.parse(localStorage.getItem('challenge_users')||'{}')}catch(e){return{}}}
+function saveUsers(u){try{localStorage.setItem('challenge_users',JSON.stringify(u))}catch(e){}}
+
+function handleLogin(){
+  const un=document.getElementById('usernameInput').value.trim().toLowerCase();
+  const pw=document.getElementById('passwordInput').value;
+  const err=document.getElementById('loginErr');
+  if(!un||!pw){err.textContent='Please fill in both fields.';return;}
+  if(un.length<3){err.textContent='Username must be at least 3 characters.';return;}
+  if(pw.length<4){err.textContent='Password must be at least 4 characters.';return;}
+  const users=getUsers();
+  if(users[un]){
+    if(users[un]!==btoa(pw)){err.textContent='Wrong password. Try again.';return;}
+  } else {
+    users[un]=btoa(pw);
+    saveUsers(users);
+  }
+  currentUser=un;
+  isGuest=false;
+  state={counter:0,challengesDone:0,skips:0,earned:[],remaining:[...Array(challenges.length).keys()],skipped:[]};
+  loadState();
+  launchApp();
+}
+
+function enterAsGuest(){
+  currentUser='guest';
+  isGuest=true;
+  state={counter:0,challengesDone:0,skips:0,earned:[],remaining:[...Array(challenges.length).keys()],skipped:[]};
+  launchApp();
+}
+
+function launchApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('headerUser').textContent=isGuest?'Playing as guest — progress not saved':'Logged in as @'+currentUser;
+  renderCounter();renderCard();renderBadges();checkBadges();
+}
+
+function logout(){
+  currentUser=null;isGuest=false;
+  state={counter:0,challengesDone:0,skips:0,earned:[],remaining:[...Array(challenges.length).keys()],skipped:[]};
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('usernameInput').value='';
+  document.getElementById('passwordInput').value='';
+  document.getElementById('loginErr').textContent='';
+  document.getElementById('skipWarning').style.opacity=0;
+  document.getElementById('confirmSkip').style.display='none';
+}
+
+function showSkipWarning(){
+  document.getElementById('skipWarning').style.opacity=1;
+  document.getElementById('confirmSkip').style.display='block';
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderCounter(){
+  const n=state.counter;
+  const s=String(n).padStart(4,'0');
+  const d=document.getElementById('counterDisplay');
+  d.innerHTML='';
+  for(let i=0;i<s.length;i++){
+    const box=document.createElement('div');
+    box.className='digit-box';box.id='digit_'+i;box.textContent=s[i];
+    d.appendChild(box);
+  }
+  document.getElementById('progressFill').style.width=Math.max((n/1000)*100,.1)+'%';
+}
+
+function incrementCounter(){
+  state.counter++;saveState();renderCounter();checkBadges();
+  const flash=document.getElementById('sentFlash');
+  const msgs=["fired into the void 🚀","another one. keep going.","sent. they'll reply. maybe.","tick. tock. tick. tock.","cold → warm → hired.","unstoppable. literally.","the numbers don't lie.","you're built different."];
+  flash.textContent=msgs[state.counter%msgs.length];
+  flash.style.opacity=1;setTimeout(()=>flash.style.opacity=0,1800);
+  document.querySelectorAll('.digit-box').forEach(d=>{d.classList.remove('digit-tick');void d.offsetWidth;d.classList.add('digit-tick');});
+}
+
+function renderCard(){
+  const front=document.getElementById('cardFront');
+  const remaining=[...state.remaining,...state.skipped];
+  if(!remaining.length){
+    front.className='challenge-card card-front theme-1';
+    document.getElementById('cardCat').textContent='All done!';
+    document.getElementById('cardTitle').textContent='You cleared the entire deck 👑';
+    document.getElementById('cardDesc').textContent='Every challenge attempted. You are the full deck.';
+    document.getElementById('cardNum').textContent='';
+    document.querySelector('.card-actions').style.display='none';
+    document.getElementById('deckRemaining').textContent='0 cards left';
+    return;
+  }
+  const idx=remaining[0];const c=challenges[idx];
+  front.className='challenge-card card-front theme-'+c.color+' animating';
+  setTimeout(()=>front.classList.remove('animating'),450);
+  document.getElementById('cardCat').textContent=c.cat;
+  document.getElementById('cardTitle').textContent=c.title;
+  document.getElementById('cardDesc').textContent=c.desc;
+  document.getElementById('cardNum').textContent=(idx+1)+' / '+challenges.length;
+  document.querySelector('.card-actions').style.display='flex';
+  const left=state.remaining.length+state.skipped.length;
+  document.getElementById('deckRemaining').textContent=left+' card'+(left!==1?'s':'')+' remaining';
+  const b1=document.getElementById('cardBack1'),b2=document.getElementById('cardBack2');
+  if(remaining[1]!==undefined)b1.className='challenge-card card-back-1 theme-'+challenges[remaining[1]].color;
+  if(remaining[2]!==undefined)b2.className='challenge-card card-back-2 theme-'+challenges[remaining[2]].color;
+}
+
+function openNotes(){
+  document.getElementById('notesPanel').style.display='block';
+  document.querySelector('.card-actions').style.display='none';
+  document.getElementById('challengeNotes').value='';
+  document.getElementById('challengeNotes').focus();
+}
+
+function doChallenge(){
+  const remaining=[...state.remaining,...state.skipped];
+  if(!remaining.length)return;
+  const idx=remaining[0];
+  state.remaining=state.remaining.filter(i=>i!==idx);
+  state.skipped=state.skipped.filter(i=>i!==idx);
+  state.challengesDone++;
+  document.getElementById('notesPanel').style.display='none';
+  saveState();checkBadges();renderCard();renderBadges();
+}
+
+function skipChallenge(){
+  if(!state.remaining.length)return;
+  const idx=state.remaining.shift();
+  state.skipped.push(idx);state.skips++;
+  saveState();checkBadges();renderCard();
+}
+
+function checkBadges(){
+  badges.forEach(b=>{
+    if(state.earned.includes(b.id))return;
+    const earned=(b.trigger==='counter'&&state.counter>=b.val)||(b.trigger==='challenges'&&state.challengesDone>=b.val)||(b.trigger==='skips'&&state.skips>=b.val);
+    if(earned){
+      state.earned.push(b.id);saveState();
+      setTimeout(()=>{
+        const el=document.getElementById('badge_'+b.id);
+        if(el){el.classList.remove('locked');el.classList.add('earned','popping');setTimeout(()=>el.classList.remove('popping'),600);}
+      },100);
+    }
+  });
+}
+
+function renderBadges(){
+  const grid=document.getElementById('badgesGrid');grid.innerHTML='';
+  badges.forEach(b=>{
+    const div=document.createElement('div');
+    div.id='badge_'+b.id;
+    div.className='badge '+b.color+' '+(state.earned.includes(b.id)?'earned':'locked');
+    div.innerHTML=`<div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div>`;
+    grid.appendChild(div);
+  });
+}
+</script>
+</body>
+</html>
